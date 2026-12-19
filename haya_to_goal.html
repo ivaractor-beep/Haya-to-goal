@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HAYA TO GOAL — Learn. Speak. Connect.</title>
+  <style>
+    :root {
+      --royal: #1d35b8; --purple: #6d28d9; --purple-light: #ede9fe;
+      --blue-light: #e0e7ff; --bg: #f6f7ff; --card: #ffffff;
+      --text: #0f172a; --muted: #64748b; --border: #e2e8f0;
+      --grad: linear-gradient(135deg, #1d35b8 0%, #5b21b6 60%, #7c3aed 100%);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; justify-content: center; }
+    .app { width: 100%; max-width: 460px; min-height: 100vh; background: var(--bg); display: flex; flex-direction: column; }
+    .topbar { background: var(--grad); color: #fff; padding: 18px 20px 22px; border-bottom-left-radius: 26px; border-bottom-right-radius: 26px; }
+    .brand-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .brand h1 { font-size: 1.25rem; } .brand p { font-size: 0.78rem; opacity: 0.9; }
+    .stats-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px; }
+    .stat-pill { background: rgba(255,255,255,0.16); border-radius: 12px; padding: 8px 6px; text-align: center; font-size: 0.75rem; }
+    .stat-pill strong { display: block; font-size: 0.95rem; }
+    .content { flex: 1; padding: 16px 16px 92px; display: flex; flex-direction: column; gap: 14px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 16px; }
+    .card h2 { font-size: 1.05rem; margin-bottom: 10px; color: var(--royal); }
+    .muted { color: var(--muted); font-size: 0.85rem; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    input { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); font-size: 0.92rem; background: #fff; color: var(--text); }
+    button { border: none; border-radius: 12px; padding: 10px 14px; font-weight: 600; font-size: 0.88rem; cursor: pointer; }
+    .btn-primary { background: var(--grad); color: #fff; }
+    .btn-soft { background: var(--purple-light); color: var(--purple); }
+    .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
+    .lang-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .lang-btn { text-align: left; padding: 10px 12px; border-radius: 14px; border: 1.5px solid var(--border); background: #fff; color: var(--text); }
+    .lang-btn.active { border-color: var(--purple); background: var(--purple-light); color: var(--purple); }
+    .cefr-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .cefr-chip { padding: 6px 11px; border-radius: 999px; font-size: 0.8rem; border: 1px solid var(--border); background: #fff; color: var(--text); }
+    .cefr-chip.active { background: var(--royal); color: #fff; border-color: var(--royal); }
+    .progress-track { height: 10px; background: var(--blue-light); border-radius: 999px; overflow: hidden; margin: 8px 0; }
+    .progress-fill { height: 100%; background: var(--grad); }
+    .list-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; margin-top: 8px; gap: 10px; }
+    .chat-box { max-height: 260px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+    .msg { padding: 10px 12px; border-radius: 14px; font-size: 0.88rem; max-width: 86%; }
+    .msg.ai { background: var(--purple-light); align-self: flex-start; }
+    .msg.user { background: var(--royal); color: #fff; align-self: flex-end; }
+    .bottom-nav { position: fixed; bottom: 0; width: 100%; max-width: 460px; background: #fff; border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr); padding: 8px 6px 12px; }
+    .nav-btn { background: transparent; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px; font-size: 0.7rem; }
+    .nav-btn.active { color: var(--royal); }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.75rem; background: var(--blue-light); color: var(--royal); font-weight: 600; margin: 3px 3px 0 0; }
+    .toast { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 0.84rem; display: none; z-index: 50; }
+  </style>
+</head>
+<body>
+  <div class="toast" id="toast"></div>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand-row">
+        <div class="brand"><h1>HAYA TO GOAL</h1><p>Learn. Speak. Connect.</p></div>
+        <button class="btn-soft" onclick="openTab('profile')" id="avatarBtn">🦊 Guest</button>
+      </div>
+      <div class="stats-bar">
+        <div class="stat-pill"><strong id="statXP">0</strong>XP</div>
+        <div class="stat-pill"><strong id="statCoins">50</strong>Coins</div>
+        <div class="stat-pill"><strong id="statStreak">1d</strong>Streak</div>
+        <div class="stat-pill"><strong id="statLevel">A1</strong>Level</div>
+      </div>
+    </header>
+    <main class="content" id="view"></main>
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-tab="learn" onclick="openTab('learn')">📚<span>Learn</span></button>
+      <button class="nav-btn" data-tab="tutor" onclick="openTab('tutor')">🤖<span>AI Tutor</span></button>
+      <button class="nav-btn" data-tab="dict" onclick="openTab('dict')">📖<span>Dict</span></button>
+      <button class="nav-btn" data-tab="quests" onclick="openTab('quests')">🏆<span>Quests</span></button>
+      <button class="nav-btn" data-tab="profile" onclick="openTab('profile')">👤<span>Profile</span></button>
+    </nav>
+  </div>
+<script>
+    const BACKEND_CONFIG = { authProvider: "local-demo", aiProxyEndpoint: "/api/haya-tutor", syncEndpoint: "/api/sync-progress" };
+    const LANGUAGES = [
+      { code: "ar-SA", name: "Arabic", flag: "🇸🇦" }, { code: "fr-FR", name: "French", flag: "🇫🇷" },
+      { code: "zh-CN", name: "Mandarin Chinese", flag: "🇨🇳" }, { code: "ko-KR", name: "Korean", flag: "🇰🇷" },
+      { code: "es-ES", name: "Spanish", flag: "🇪🇸" }, { code: "de-DE", name: "German", flag: "🇩🇪" },
+      { code: "it-IT", name: "Italian", flag: "🇮🇹" }, { code: "tr-TR", name: "Turkish", flag: "🇹🇷" },
+      { code: "nl-NL", name: "Dutch", flag: "🇳🇱" }, { code: "en-GB", name: "British English", flag: "🇬🇧" },
+      { code: "en-US", name: "American English", flag: "🇺🇸" }
+    ];
+    const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"];
+    const AVATARS = ["🦊", "🦁", "🦉", "🐼", "🚀", "👑"];
+    const DEFAULT_STATE = {
+      user: null, lang: "de-DE", level: "A1", avatar: "🦊", xp: 120, coins: 50, streak: 1,
+      offlineReady: false, lastSync: "Never", completedLessons: 1, weeklyMinutes: 35,
+      savedWords: [{ word: "Guten Tag", meaning: "Good day / Hello", lang: "de-DE" }, { word: "Bonjour", meaning: "Hello", lang: "fr-FR" }],
+      missions: [
+        { id: "m1", title: "Complete 1 interactive lesson", rewardXP: 30, done: false },
+        { id: "m2", title: "Save a word in Smart Dictionary", rewardXP: 20, done: false },
+        { id: "m3", title: "Chat with HAYA AI Tutor", rewardXP: 25, done: false }
+      ],
+      adventureStep: 0, privacyPublicBoard: false,
+      chat: [{ role: "ai", text: "Welcome to HAYA TO GOAL! Ask me for grammar tips, roleplay, or translations." }]
+    };
+
+    let state = loadState();
+    let activeTab = "learn";
+
+    function loadState() {
+      try { const r = localStorage.getItem("haya_to_goal_state"); return r ? { ...DEFAULT_STATE, ...JSON.parse(r) } : JSON.parse(JSON.stringify(DEFAULT_STATE)); }
+      catch { return JSON.parse(JSON.stringify(DEFAULT_STATE)); }
+    }
+    function saveState() { localStorage.setItem("haya_to_goal_state", JSON.stringify(state)); renderTopbar(); }
+    function showToast(msg) {
+      const el = document.getElementById("toast"); el.textContent = msg; el.style.display = "block";
+      clearTimeout(window._t); window._t = setTimeout(() => { el.style.display = "none"; }, 2400);
+    }
+    function renderTopbar() {
+      document.getElementById("statXP").textContent = state.xp;
+      document.getElementById("statCoins").textContent = state.coins;
+      document.getElementById("statStreak").textContent = state.streak + "d";
+      document.getElementById("statLevel").textContent = state.level;
+      document.getElementById("avatarBtn").textContent = `${state.avatar} ${state.user ? state.user.name : "Guest"}`;
+    }
+    function speak(text, lang = state.lang) {
+      if (!("speechSynthesis" in window)) return showToast("TTS not supported");
+      const u = new SpeechSynthesisUtterance(text); u.lang = lang; speechSynthesis.cancel(); speechSynthesis.speak(u);
+    }
+    function openTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      renderView();
+    }
+    function completeMission(id) {
+      const m = state.missions.find(x => x.id === id);
+      if (m && !m.done) { m.done = true; state.xp += m.rewardXP; state.coins += 10; saveState(); showToast(`+${m.rewardXP} XP!`); renderView(); }
+    }
+    function renderLearn() {
+      const cur = LANGUAGES.find(l => l.code === state.lang) || LANGUAGES[0];
+      const pct = Math.min(100, (state.completedLessons % 10) * 10 + 15);
+      return `
+        <div class="card">
+          <h2>Target Language & CEFR Path</h2>
+          <div class="lang-grid">${LANGUAGES.map(l => `<button class="lang-btn ${l.code === state.lang ? "active" : ""}" onclick="state.lang='${l.code}';saveState();renderView();">${l.flag} ${l.name}</button>`).join("")}</div>
+          <div class="cefr-row" style="margin-top:12px;">${LEVELS.map(lv => `<button class="cefr-chip ${lv === state.level ? "active" : ""}" onclick="state.level='${lv}';saveState();renderView();">${lv}</button>`).join("")}</div>
+          <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+          <p class="muted">${cur.name} (${state.level}) • ${state.completedLessons} lessons</p>
+        </div>
+        <div class="card">
+          <h2>Interactive 4-Skill Drill</h2>
+          <div class="row" style="margin:10px 0;">
+            <button class="btn-soft" onclick="speak('Hello, nice to meet you!', state.lang)">🔊 Listen</button>
+            <button class="btn-outline" onclick="startSpeechCheck()">🎙️ Speak</button>
+          </div>
+          <input id="quizAnswer" placeholder="Write a greeting in ${cur.name}..." />
+          <div class="row" style="margin-top:10px;"><button class="btn-primary" onclick="submitLesson()">Submit +35 XP</button></div>
+          <p class="muted" id="speechResult" style="margin-top:8px;"></p>
+        </div>
+      `;
+    }
+    function submitLesson() {
+      const v = document.getElementById("quizAnswer").value.trim();
+      if (!v) return showToast("Type an answer first");
+      state.completedLessons += 1; state.xp += 35; state.coins += 15; state.weeklyMinutes += 10;
+      completeMission("m1"); saveState(); renderView();
+    }
+    function startSpeechCheck() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return showToast("SpeechRecognition not supported");
+      const r = new SR(); r.lang = state.lang;
+      r.onresult = e => { document.getElementById("speechResult").textContent = "Heard: " + e.results[0][0].transcript; state.xp += 15; saveState(); };
+      r.start();
+    }
+    function renderTutor() {
+      return `
+        <div class="card">
+          <h2>HAYA AI Language Tutor</h2>
+          <div class="chat-box">${state.chat.map(m => `<div class="msg ${m.role}">${m.text}</div>`).join("")}</div>
+          <div class="row"><input id="chatInput" placeholder="Ask grammar or roleplay..." /><button class="btn-primary" onclick="sendAIMessage()">Send</button></div>
+        </div>
+      `;
+    }
+    function sendAIMessage() {
+      const inp = document.getElementById("chatInput"); const text = inp.value.trim(); if (!text) return;
+      state.chat.push({ role: "user", text });
+      state.chat.push({ role: "ai", text: `[${state.level}] Tip: Practice "${text}" aloud and save it in Dict.` });
+      inp.value = ""; completeMission("m3"); saveState(); renderView();
+    }
+    function renderDict() {
+      return `
+        <div class="card">
+          <h2>Smart Dictionary</h2>
+          <input id="dictWord" placeholder="Word or phrase" style="margin-bottom:8px;" />
+          <input id="dictMeaning" placeholder="Meaning" style="margin-bottom:8px;" />
+          <button class="btn-primary" onclick="addWord()">Save Word</button>
+          ${state.savedWords.map(w => `<div class="list-item"><div><strong>${w.word}</strong><div class="muted">${w.meaning}</div></div><button class="btn-soft" onclick="speak('${w.word.replace(/'/g,"\\'")}','${w.lang}')">🔊</button></div>`).join("")}
+        </div>
+      `;
+    }
+    function addWord() {
+      const word = document.getElementById("dictWord").value.trim();
+      const meaning = document.getElementById("dictMeaning").value.trim() || "Saved";
+      if (!word) return; state.savedWords.unshift({ word, meaning, lang: state.lang });
+      completeMission("m2"); saveState(); renderView();
+    }
+    function renderQuests() {
+      return `
+        <div class="card">
+          <h2>Daily Missions</h2>
+          ${state.missions.map(m => `<div class="list-item"><div><strong>${m.title}</strong><div class="muted">+${m.rewardXP} XP</div></div><button class="${m.done ? "btn-outline" : "btn-primary"}" onclick="completeMission('${m.id}')">${m.done ? "Done" : "Claim"}</button></div>`).join("")}
+        </div>
+      `;
+    }
+    function renderProfile() {
+      return `
+        <div class="card">
+          <h2>Account & Avatar</h2>
+          <input id="authName" placeholder="Your name" value="${state.user ? state.user.name : ""}" style="margin-bottom:8px;" />
+          <div class="row" style="margin-bottom:10px;">${AVATARS.map(av => `<button class="btn-outline" onclick="state.avatar='${av}';saveState();renderView();">${av}</button>`).join("")}</div>
+          <button class="btn-primary" onclick="loginUser()">Save</button>
+        </div>
+      `;
+    }
+    function loginUser() {
+      const name = document.getElementById("authName").value.trim() || "Learner";
+      state.user = { name }; saveState(); showToast("Signed in as " + name);
+    }
+    function renderView() {
+      const v = document.getElementById("view");
+      if (activeTab === "learn") v.innerHTML = renderLearn();
+      else if (activeTab === "tutor") v.innerHTML = renderTutor();
+      else if (activeTab === "dict") v.innerHTML = renderDict();
+      else if (activeTab === "quests") v.innerHTML = renderQuests();
+      else v.innerHTML = renderProfile();
+    }
+    renderTopbar(); renderView();
+  </script>
+</body>
+</html>
